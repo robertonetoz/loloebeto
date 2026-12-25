@@ -30,7 +30,7 @@ const dot=tex(64,64,(g)=>{const q=g.createRadialGradient(32,32,0,32,32,32);q.add
 const flakeTex=tex(32,32,g=>{const q=g.createRadialGradient(16,16,3,16,16,15);q.addColorStop(0,'#fff');q.addColorStop(1,'#fff0');g.fillStyle=q;g.fillRect(0,0,32,32)});
 
 /* pelinho de feltro: camadas finas empurradas pela normal, cada uma com menos fios */
-let fz=0,plaque;
+let fz=0,plaque,empe;
 const fuzz=(mesh,{len=.035,n=small?7:10,f=70}={})=>{const id=++fz,m=mesh.material.clone();m.bumpMap=null;
  m.customProgramCacheKey=()=>'fuzz'+id;
  m.onBeforeCompile=s=>{
@@ -195,10 +195,24 @@ const heartBurst=(p,n=14,k=1)=>{if(calm)return;for(let i=0;i<n;i++){const o=mesh
   void main(){vec3 N=normalize(n);float f=1.-abs(dot(N,normalize(v)));vec2 p=N.xy;p.x+=p.y*p.y*.12;p.y+=p.x*p.x*.18;
   float w=bx(p,vec2(-.52,.62),vec2(.075,.075))+bx(p,vec2(-.35,.62),vec2(.075,.075))+bx(p,vec2(-.52,.45),vec2(.075,.075))+bx(p,vec2(-.35,.45),vec2(.075,.075));
   float a=pow(f,3.2)*.75+w*.26+smoothstep(.86,.97,length(N.xy))*step(0.,p.x-p.y*.2)*.1;gl_FragColor=vec4(mix(vec3(.85,.93,1.),vec3(1.,.9,.74),w)*1.1,a);}`}));glass.position.y=3.5;glass.renderOrder=20;room.add(glass);
- const om=new T.MeshPhysicalMaterial({color:0xd9701e,roughness:.45,clearcoat:.25,bumpMap:tex(128,128,(g,w,h)=>{g.fillStyle='#999';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){g.fillStyle='#555';g.beginPath();g.arc(R(0,w),R(0,h),R(.6,1.6),0,6.3);g.fill()}},4,3,false),bumpScale:3});
- for(const[x,z,r]of[[-19,5,3.6],[-15.5,10.5,3.1],[20,3,3.4]]){mesh(sph(r,1,.86,1,40),om,room,x,TY+r*.84,z);const lf=mesh(sph(1,.55,.08,1.25,16),new T.MeshStandardMaterial({color:0x2f5a34,roughness:.6}),room,x+.7,TY+r*1.71,z+.6);lf.rotation.set(.3,.8,.2)}
- for(const[x,z,a]of[[15.5,11,.5],[17,12.4,1]]){const q=mesh(cyl(.55,.55,7,20),new T.MeshStandardMaterial({map:wood('#7d4322','#2f1307',1,3),roughness:.8}),room,x,TY+.55,z);q.rotation.set(Math.PI/2,0,a)}
- const bg=new T.Mesh(new T.SphereGeometry(170,32,20),new T.MeshBasicMaterial({side:T.BackSide,fog:false,map:tex(2048,1024,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#120b09');q.addColorStop(.5,'#3a2014');q.addColorStop(1,'#1a0e08');g.fillStyle=q;g.fillRect(0,0,w,h);for(let i=0;i<420;i++){const x=R(0,w),y=h*.49-Math.abs(Math.sin(x/w*50))*50-R(-10,210),r=R(3,13),c=['255,176,84','255,120,70','255,220,160','120,190,170'][i%4];const z=g.createRadialGradient(x,y,r*.2,x,y,r);z.addColorStop(0,`rgba(${c},.32)`);z.addColorStop(.85,`rgba(${c},.42)`);z.addColorStop(1,`rgba(${c},0)`);g.fillStyle=z;g.beginPath();g.arc(x,y,r,0,6.3);g.fill()}})}));room.add(bg)}
+ const bg=new T.Mesh(new T.SphereGeometry(170,32,20),new T.MeshBasicMaterial({side:T.BackSide,fog:false,map:tex(2048,1024,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#120b09');q.addColorStop(.5,'#3a2014');q.addColorStop(1,'#1a0e08');g.fillStyle=q;g.fillRect(0,0,w,h);for(let i=0;i<420;i++){const x=R(0,w),y=h*.49-Math.abs(Math.sin(x/w*50))*50-R(-10,210),r=R(3,13),c=['255,176,84','255,120,70','255,220,160','120,190,170'][i%4];const z=g.createRadialGradient(x,y,r*.2,x,y,r);z.addColorStop(0,`rgba(${c},.32)`);z.addColorStop(.85,`rgba(${c},.42)`);z.addColorStop(1,`rgba(${c},0)`);g.fillStyle=z;g.beginPath();g.arc(x,y,r,0,6.3);g.fill()}})}));room.add(bg);
+ /* enfeites espalhados na mesa */
+ const env=bg.material.map.clone();env.mapping=T.EquirectangularReflectionMapping;env.needsUpdate=true;
+ const pousa=(o,x,z,k=1)=>{o.scale.multiplyScalar(k);o.position.set(x,0,z);room.add(o);o.updateMatrixWorld(true);o.position.y=TY-new T.Box3().setFromObject(o).min.y;return o};
+ const latao=new T.MeshStandardMaterial({color:0xe0ac55,metalness:.9,roughness:.28,envMap:env,envMapIntensity:2.5});
+ const vidro=(c,r,x,z,rx,rz,onde=room)=>{const g=new T.Group();mesh(sph(r,1,1,1,56),new T.MeshPhysicalMaterial({color:c,metalness:.35,roughness:.16,clearcoat:1,clearcoatRoughness:.05,envMap:env,envMapIntensity:2.2}),g);
+  for(const q of[-.16,.16]){const f=mesh(new T.TorusGeometry(r*Math.cos(q)*1.002,r*.018,8,72),latao,g,0,r*Math.sin(q),0);f.rotation.x=Math.PI/2}
+  mesh(cyl(r*.2,r*.23,r*.24,28),latao,g,0,r*1.05,0);mesh(new T.TorusGeometry(r*.12,r*.03,10,28),latao,g,0,r*1.27,0);g.rotation.set(rx,0,rz);g.position.set(x,TY+r,z);onde.add(g);return g};
+ vidro(0xb3202a,3.3,-18.6,4.5,.35,.55);vidro(0x1f6f73,2.9,18.8,3.2,.45,-.6);
+ const la=make.trico(0xe6d8bd);la.rotation.set(.3,.4,.2);pousa(la,-17.6,10.2,6.2);
+ const bis=make.cookie();bis.rotation.set(-.3,.32,.06);pousa(bis,-12.9,12.2,3.9);
+ const cor=make.heart(0xc65b57);cor.rotation.set(-.3,-.3,-.1);pousa(cor,14.6,10.6,4.4);
+ for(const[x,z,r]of[[-8.6,14.2,.9],[9.4,14.4,-1.05]]){const c=make.cane();c.rotation.set(-Math.PI/2,0,r);pousa(c,x,z,4.2)}
+ /* só com a tela em pé (celular): enfeites pequenos na frente do globo */
+ empe=new T.Group();room.add(empe);vidro(0xb3202a,1.55,-7.6,20.6,.5,.5,empe);vidro(0xe9c3bb,.95,-4.7,22.2,.8,-.6,empe);vidro(0x1f6f73,1.35,7.9,20.4,.5,-.5,empe);
+ const mini=[[make.cookie(),-.3,.1,0,21,2.5],[make.heart(0xc65b57),-.35,-.25,4.5,21.8,2.2]];for(const[o,rx,ry,x,z,k]of mini){o.rotation.set(rx,ry,0);pousa(o,x,z,k);empe.add(o)}
+ const fio=new T.CatmullRomCurve3([[-34,8],[-26,14.5],[-19,14.2],[-13.5,15.2],[-7,18],[0,16.2],[7,18],[13,14.6],[18.5,14.4],[26,12],[34,5]].map(([x,z],i)=>V(x,TY+.09,z-1.3)));mesh(new T.TubeGeometry(fio,220,.07,8),new T.MeshStandardMaterial({color:0x24382c,roughness:.8}),room);
+ for(let i=1;i<34;i++){const q=fio.getPoint(i/34),c=bc[i%4],l=mesh(sph(.2,1,1,1.5,12),new T.MeshBasicMaterial({color:c.clone().multiplyScalar(1.5)}),room,q.x,TY+.24,q.z+(i%2?.25:-.25));l.castShadow=false;l.rotation.y=i;const h=new T.Sprite(new T.SpriteMaterial({map:dot,color:c,transparent:true,opacity:.42,blending:T.AdditiveBlending,depthWrite:false}));h.scale.setScalar(2.4);h.position.copy(l.position);room.add(h)}}
 
 
 /* ================= ceu, luz e hora do dia ================= */
@@ -241,7 +255,7 @@ let rt;const lens=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniform
  #include <colorspace_fragment>
  gl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy+t,vec2(91.7,43.3)))*24634.6)-.5)*.028;}`});
 const qs=new T.Scene(),qc=new T.OrthographicCamera(-1,1,1,-1,0,1);qs.add(new T.Mesh(new T.PlaneGeometry(2,2),lens));
-const size=()=>{const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();const q=renderer.getDrawingBufferSize(new T.Vector2());rt?.dispose();rt=new T.WebGLRenderTarget(q.x,q.y,{type:T.HalfFloatType,samples:4});lens.uniforms.px.value.copy(q);lens.uniforms.m.value=rt.texture};
+const size=()=>{const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;empe.visible=cam.aspect<.8;cam.updateProjectionMatrix();const q=renderer.getDrawingBufferSize(new T.Vector2());rt?.dispose();rt=new T.WebGLRenderTarget(q.x,q.y,{type:T.HalfFloatType,samples:4});lens.uniforms.px.value.copy(q);lens.uniforms.m.value=rt.texture};
 size();
 
 /* ================= camera e tempo ================= */
