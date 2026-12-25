@@ -5,6 +5,9 @@
 <title>Feliz Natal, meu amor</title>
 <meta name="claude:search" content="Cartinha de Natal em 3D, em português: um globo de neve sobre uma mesa de madeira que se abre num mundinho artesanal de feltro, lã e neve. A pessoa entra no globo, abre a carta dos pinguins, toca nos enfeites da árvore para ler recadinhos, abre presentes e procura uma pedrinha na neve. Cartão de Natal interativo, história em miniatura, carta de amor, com caixinha de música.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="180x180" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mansalva&display=swap">
 <style>
@@ -57,17 +60,18 @@ button{font:inherit;color:var(--ink);border:0;cursor:pointer;touch-action:manipu
 <div id="letter" role="dialog" aria-label="Carta"><article id="sheet">
 <p class="g">Meu amor,</p>
 <p>este ano eu quis te dar um presente que não cabe numa caixa. Então juntei um pouquinho de neve, umas luzinhas, dois pinguins meio desajeitados e tudo o que eu sinto por você, e guardei aqui dentro.</p>
+<p>A gente já se conhecia há alguns anos, mas foi neste que você chegou perto de verdade. E desde então nem 300 km conseguem te deixar longe de mim.</p>
 <p>Sabia que alguns pinguins, quando escolhem alguém, procuram uma pedrinha bem bonita e entregam de presente? É o jeitinho deles de dizer “é com você que eu quero fazer meu ninho”.</p>
 <p>Eu também escolhi. E escolheria você de novo em qualquer Natal: com neve, com chuva ou com esse calorão de dezembro.</p>
 <p>Que bom que você existe. Que bom que é com você.</p>
-<p>Agora vem, que eles querem te mostrar o resto.</p>
+<p id="vem">Agora vem, que eles querem te mostrar o resto.</p>
 <p class="g">Feliz Natal. Eu te amo.</p>
 <button id="close">guardar a carta</button>
 </article></div>
 <div id="wait"><p>Só um pouquinho,<br>estão ajeitando a neve…</p></div>
 <script>
 // se o aparelho não conseguir abrir o 3D, a carta aparece mesmo assim
-{const w=document.getElementById('wait'),plano=()=>{if(w.classList.contains('off'))return;w.classList.add('off');document.getElementById('letter').classList.add('on');document.getElementById('close').hidden=true;document.getElementById('foot').hidden=true;document.querySelectorAll('#sheet p')[5].hidden=true;document.getElementById('close').style.display='none'};
+{const w=document.getElementById('wait'),plano=()=>{if(w.classList.contains('off'))return;w.classList.add('off');document.getElementById('letter').classList.add('on');document.getElementById('close').hidden=true;document.getElementById('foot').hidden=true;document.getElementById('vem').hidden=true;document.getElementById('close').style.display='none'};
 addEventListener('error',plano,true);addEventListener('unhandledrejection',plano);let n=0;const v=setInterval(()=>{if(!document.hidden&&++n>30){clearInterval(v);if(!window.mundoPronto)plano()}},1000)}
 </script>
 <script type="module" src="mundo.js"></script>
